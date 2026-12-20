@@ -1,8 +1,8 @@
 # 로또 번호 추천 프로그램
 
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-blue)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-3543-green)](./tests/)
-[![Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)](#)
+[![Tests](https://img.shields.io/badge/Tests-3803%20passed-green)](./tests/)
+[![Coverage](https://img.shields.io/badge/Coverage-94.14%25-brightgreen)](#)
 
 통계 분석 기반의 로또 번호 추천 CLI 도구 및 웹 대시보드입니다. 동행복권 공식 데이터를 수집하여 다각적인 통계 분석을 수행하고, 가중치 기반 알고리즘으로 추천 번호를 생성합니다. 또한 과거 데이터에 대한 백테스팅으로 알고리즘의 유효성을 검증합니다.
 
@@ -52,7 +52,7 @@
 - 외부 데이터베이스 불필요 — 로컬 CSV/JSON 파일 기반
 - 원자적 파일 저장 — 쓰기 중 충돌 방지
 - 타입 안전성 — Python 3.9+ 호환
-- 높은 커버리지 — 3543개 테스트, 100% 라인 커버리지
+- Python 테스트 3,803개 통과, 3개 건너뜀(원본 엑셀 파일 필요), 분기 포함 커버리지 94.14%
 - 다크모드 지원 — 시스템 테마 감지 + 수동 토글 (Tailwind CSS)
 
 ## 설치
@@ -96,6 +96,13 @@ python main.py web --port 8080 --reload
 ```
 
 http://localhost:8000 에서 확인 가능합니다.
+
+**[주간 5게임 추천과 2·3등 확률 비교](./WEEKLY.md)**
+
+대시보드 또는 추천 번호에서 주 5천 원 버튼을 누르거나 [주간 추천기](http://localhost:8000/static/weekly.html)를 엽니다.
+서버 없이도 [weekly.html](./lotto/web/static/weekly.html)을 내려받아 브라우저에서 사용할 수 있습니다.
+기본 5게임은 30개 번호를 중복 없이 배치합니다. 게임 수를 바꾸면 주간 지출과 52주 누적 확률을 함께 보여 줍니다.
+개별 번호의 당첨 가능성을 예측하지 않으며 새로고침하면 번호가 바뀝니다.
 
 **탭 구성:**
 - 대시보드: 데이터 상태·당첨금 추이 차트 및 기능 개요
@@ -448,8 +455,11 @@ bonus    : 보너스 번호 (1~45)
 ### 테스트 실행
 
 ```bash
-# 전체 테스트 실행
+# Python 테스트 실행
 pytest
+
+# 주간 추천기 검증 (Node.js 18 이상, 별도 패키지 불필요)
+node tests/weekly.test.cjs
 
 # 커버리지 리포트 포함
 pytest --cov=lotto --cov-report=html

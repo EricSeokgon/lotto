@@ -225,6 +225,8 @@
         </div>
     </div>
 
+    {% endif %}
+
     <!-- 추첨 결과 (클라이언트 사이드 페이지네이션, SPEC-LOTTO-010) -->
     <div class="bg-card rounded-lg border border-border dark:bg-gray-800 dark:border-gray-700 p-5 shadow-sm">
         <h3 class="font-semibold text-ink mb-3">추첨 결과</h3>
@@ -266,37 +268,38 @@
                         </button>
                     </td>
                 </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="py-8 text-center text-muted">
+                        <p>수집된 데이터가 없습니다.</p>
+                        <p class="mt-1">위에서 데이터를 수집하거나 CLI에서 <code>python main.py collect</code> 명령을 실행하세요.</p>
+                    </td>
+                </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
         <!-- 페이지네이션 컨트롤 -->
-        <div class="flex items-center justify-center gap-2 mt-4">
-            <button id="btn-first" type="button" onclick="goToFirst()"
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+            <button id="btn-first" type="button" disabled onclick="goToFirst()"
                     class="px-3 py-1.5 text-sm font-medium rounded border border-border text-muted hover:border-data-blue hover:text-data-blue transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                 처음
             </button>
-            <button id="btn-prev" type="button" onclick="changePage(-1)"
+            <button id="btn-prev" type="button" disabled onclick="changePage(-1)"
                     class="px-3 py-1.5 text-sm font-medium rounded border border-border text-muted hover:border-data-blue hover:text-data-blue transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                 이전
             </button>
-            <span id="page-info" class="text-sm text-muted">1 / 1 페이지</span>
-            <button id="btn-next" type="button" onclick="changePage(1)"
+            <span id="page-info" class="text-sm text-muted">총 {{ draws | length }}회</span>
+            <button id="btn-next" type="button" disabled onclick="changePage(1)"
                     class="px-3 py-1.5 text-sm font-medium rounded border border-border text-muted hover:border-data-blue hover:text-data-blue transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                 다음
             </button>
-            <button id="btn-last" type="button" onclick="goToLast()"
+            <button id="btn-last" type="button" disabled onclick="goToLast()"
                     class="px-3 py-1.5 text-sm font-medium rounded border border-border text-muted hover:border-data-blue hover:text-data-blue transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                 마지막
             </button>
         </div>
     </div>
-    {% else %}
-    <div class="bg-card rounded-lg border border-border dark:bg-gray-800 dark:border-gray-700 p-8 text-center shadow-sm">
-        <p class="text-muted">수집된 데이터가 없습니다.</p>
-        <p class="text-sm text-muted mt-1">CLI에서 <code class="bg-surface px-1 rounded">python main.py collect</code> 명령을 실행하세요.</p>
-    </div>
-    {% endif %}
 </div>
 {% endblock %}
 
@@ -588,11 +591,9 @@ async function deleteDraw(drwNo) {
         alert('오류: ' + e.message);
     }
 }
-// 페이지 로드 시 첫 페이지 자동 조회
-document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('draws-tbody')) {
-        loadDraws(0);
-    }
-});
+{% if draws %}
+// 데이터 파일이 없으면 /api/draws가 503을 반환하므로 빈 상태 안내를 유지한다.
+document.addEventListener('DOMContentLoaded', () => loadDraws(0));
+{% endif %}
 </script>
 {% endblock %}
