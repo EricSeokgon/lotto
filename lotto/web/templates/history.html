@@ -119,7 +119,6 @@
             <h3 class="font-semibold text-ink">티켓 목록</h3>
         </div>
 
-        {% if results %}
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
@@ -192,16 +191,17 @@
                             </button>
                         </td>
                     </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-muted">
+                            <p class="text-lg mb-2">구매 기록이 없습니다.</p>
+                            <p class="text-sm">위 폼에서 티켓을 추가해보세요.</p>
+                        </td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        {% else %}
-        <div class="px-5 py-12 text-center text-muted">
-            <p class="text-lg mb-2">구매 기록이 없습니다.</p>
-            <p class="text-sm">위 폼에서 티켓을 추가해보세요.</p>
-        </div>
-        {% endif %}
     </div>
 </div>
 {% endblock %}

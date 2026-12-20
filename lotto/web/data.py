@@ -10829,57 +10829,72 @@ def get_number_gap_analysis() -> dict[str, Any] | None:
 
 
 # SPEC-LOTTO-124: 1~45 중 소수 집합
-PRIMES_1_45: set[int] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43}
+PRIMES_1_45: set[int] = set(_PRIMES_1_45)
 
 
 def get_prime_analysis() -> dict[str, Any] | None:
-    """SPEC-LOTTO-124: 소수 번호 분석."""
+    """SPEC-LOTTO-124/161: 소수 번호와 소수 분포 페이지에서 공유하는 통계."""
     draws = get_draws()
     if not draws:
         return None
 
     total = len(draws)
-    total_numbers = total * 6
-
-    # 회차별 소수 개수 분포 (0~6)
-    prime_count_dist: dict[int, int] = {k: 0 for k in range(7)}
-    # 개별 소수 출현 빈도
-    prime_freq: dict[int, int] = {p: 0 for p in sorted(PRIMES_1_45)}
-    prime_total = 0
-
+    primes = sorted(PRIMES_1_45)
+    prime_count_dist = dict.fromkeys(range(7), 0)
+    prime_freq = dict.fromkeys(primes, 0)
     for draw in draws:
-        nums = draw.numbers()
-        primes_in_draw = [n for n in nums if n in PRIMES_1_45]
-        cnt = len(primes_in_draw)
-        prime_count_dist[cnt] += 1
-        prime_total += cnt
-        for n in primes_in_draw:
+        in_draw = PRIMES_1_45.intersection(draw.numbers())
+        prime_count_dist[len(in_draw)] += 1
+        for n in in_draw:
             prime_freq[n] += 1
 
-    best_count = max(prime_count_dist, key=lambda k: prime_count_dist[k])
-    prime_rate = round(prime_total / total_numbers * 100, 2)
-    # 기대값: 14/45 ≈ 31.11%
-    expected_rate = round(14 / 45 * 100, 2)
+    prime_total = sum(prime_freq.values())
+    avg = round(prime_total / total, 3)
+    expected = round(len(primes) / 45 * 6, 3)
+    best_count = max(prime_count_dist, key=prime_count_dist.__getitem__)
 
-    prime_list = [
-        {
-            "number": p,
-            "count": prime_freq[p],
-            "rate": round(prime_freq[p] / total * 100, 2),
-        }
-        for p in sorted(PRIMES_1_45)
-    ]
+    # 소수 분포 페이지는 0~14 구간을 사용하고, 본번호 6개를 넘는 구간은 비어 있다.
+    dist_list = []
+    for k in range(len(primes) + 1):
+        count = prime_count_dist.get(k, 0)
+        dist_list.append({"count": k, "draws": count, "pct": round(count / total * 100, 1)})
+
+    recent = []
+    for draw in sorted(draws, key=lambda d: d.drwNo, reverse=True)[:20]:
+        numbers = sorted(draw.numbers())
+        in_draw = PRIMES_1_45.intersection(numbers)
+        recent.append({
+            "drwNo": draw.drwNo,
+            "numbers": numbers,
+            "primes": in_draw,
+            "count": len(in_draw),
+        })
 
     return {
         "total": total,
         "prime_count_dist": prime_count_dist,
         "best_count": best_count,
         "best_count_pct": round(prime_count_dist[best_count] / total * 100, 1),
-        "prime_rate": prime_rate,
-        "expected_rate": expected_rate,
+        "prime_rate": round(prime_total / (total * 6) * 100, 2),
+        "expected_rate": round(len(primes) / 45 * 100, 2),
         "prime_total": prime_total,
-        "prime_list": prime_list,
-        "num_primes_in_range": len(PRIMES_1_45),
+        "prime_list": [
+            {"number": p, "count": count, "rate": round(count / total * 100, 2)}
+            for p, count in prime_freq.items()
+        ],
+        "num_primes_in_range": len(primes),
+        "prime_count": len(primes),
+        "primes_list": primes,
+        "avg": avg,
+        "expected": expected,
+        "diff": round(avg - expected, 3),
+        "zero_pct": round(prime_count_dist[0] / total * 100, 1),
+        "dist_list": dist_list,
+        "freq_list": [
+            {"number": p, "count": count, "pct": round(count / total * 100, 1)}
+            for p, count in prime_freq.items()
+        ],
+        "recent": recent,
     }
 
 
@@ -13380,80 +13395,6 @@ def get_fibonacci_analysis() -> dict | None:
         "total": total,
         "fib_count": len(FIBONACCI),
         "fib_list": sorted(FIBONACCI),
-        "avg": avg,
-        "expected": expected,
-        "diff": round(avg - expected, 3),
-        "best_count": best_count,
-        "best_count_pct": round(count_dist[best_count] / total * 100, 1),
-        "zero_pct": round(count_dist[0] / total * 100, 1),
-        "dist_list": dist_list,
-        "freq_list": freq_list,
-        "recent": recent,
-    }
-
-
-def get_prime_analysis() -> dict | None:
-    """SPEC-LOTTO-161: 소수 분포 분석."""
-    draws = get_draws()
-    if not draws:
-        return None
-
-    def _is_prime(n: int) -> bool:
-        if n < 2:
-            return False
-        for i in range(2, int(n ** 0.5) + 1):
-            if n % i == 0:
-                return False
-        return True
-
-    PRIMES = {n for n in range(1, 46) if _is_prime(n)}  # noqa: N806
-
-    total = len(draws)
-    expected = round(len(PRIMES) / 45 * 6, 3)
-
-    max_k = len(PRIMES)
-    count_dist: dict[int, int] = {k: 0 for k in range(max_k + 1)}  # noqa: C420
-    freq: dict[int, int] = {m: 0 for m in PRIMES}  # noqa: C420
-
-    for draw in draws:
-        nums = set(draw.numbers())
-        in_draw = nums & PRIMES
-        count_dist[len(in_draw)] = count_dist.get(len(in_draw), 0) + 1
-        for m in in_draw:
-            freq[m] += 1
-
-    avg = round(sum(k * v for k, v in count_dist.items()) / total, 3)
-    best_count = max(count_dist, key=lambda k: count_dist[k])
-
-    dist_list = [
-        {
-            "count": k,
-            "draws": count_dist[k],
-            "pct": round(count_dist[k] / total * 100, 1),
-        }
-        for k in range(max_k + 1)
-    ]
-
-    freq_list = sorted(
-        [{"number": m, "count": freq[m], "pct": round(freq[m] / total * 100, 1)} for m in PRIMES],
-        key=lambda x: x["number"],
-    )
-
-    recent: list[dict] = []
-    for draw in sorted(draws, key=lambda d: d.drwNo, reverse=True)[:20]:
-        nums = set(draw.numbers())
-        in_draw = nums & PRIMES
-        recent.append({
-            "drwNo": draw.drwNo,
-            "numbers": sorted(draw.numbers()),
-            "primes": in_draw,
-            "count": len(in_draw),
-        })
-
-    return {
-        "total": total,
-        "prime_count": len(PRIMES),
-        "primes_list": sorted(PRIMES),
         "avg": avg,
         "expected": expected,
         "diff": round(avg - expected, 3),

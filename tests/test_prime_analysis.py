@@ -351,6 +351,8 @@ def test_prime_page_renders(api_client: TestClient) -> None:
 
     assert resp.status_code == 200
     assert "소수" in resp.text
+    assert "실제 평균 포함 수" in resp.text
+    assert resp.context["data"]["avg"] == 4.5
 
 
 def test_prime_page_empty_state(api_client: TestClient) -> None:

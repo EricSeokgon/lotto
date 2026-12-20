@@ -6,14 +6,16 @@
 
 from __future__ import annotations
 
-import os
 from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from lotto.models import DrawResult
 from lotto.web.data import get_bonus_analysis
+
+_TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "lotto" / "web" / "templates"
 
 
 def make_draw(
@@ -405,10 +407,7 @@ class TestBonusPage:
 
     def test_bonus_template_file_exists(self) -> None:
         """bonus_analysis.html 템플릿 파일이 존재."""
-        template_path = (
-            "/home/sklee/moai/lotto/lotto/web/templates/bonus_analysis.html"
-        )
-        assert os.path.exists(template_path)
+        assert (_TEMPLATES_DIR / "bonus_analysis.html").is_file()
 
     def test_bonus_page_recent_n_reflected(self) -> None:
         """?recent_n=200 시 최근 윈도우 반영 (AC-BON-E04)."""
@@ -425,8 +424,6 @@ class TestBonusPage:
 
     def test_bonus_nav_tab_exists(self) -> None:
         """base.html 내비게이션에 보너스 분석 탭 존재."""
-        base_path = "/home/sklee/moai/lotto/lotto/web/templates/base.html"
-        with open(base_path, encoding="utf-8") as f:
-            content = f.read()
+        content = (_TEMPLATES_DIR / "base.html").read_text(encoding="utf-8")
         assert "/stats/bonus" in content
         assert "보너스 분석" in content

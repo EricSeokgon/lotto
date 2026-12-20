@@ -436,7 +436,7 @@ async def numbers_page(request: Request) -> TemplateResponse:
     data_status = get_data_status()
     draws = wd.get_draws()
     # 번호별 요약 — 목록은 가벼운 핵심 지표만 사용 (number_stats 재사용)
-    rows = [wd.number_stats(n, draws) for n in range(1, 46)]
+    rows = [wd.number_stats(n, draws) for n in range(1, 46)] if draws else []
     return _render(request, "numbers.html", {
         "active_tab": "numbers",
         "data_status": data_status,
@@ -741,16 +741,10 @@ async def stats_ac_page(request: Request) -> TemplateResponse:
 # @MX:SPEC: SPEC-LOTTO-058
 @router.get("/stats/prime")
 async def stats_prime_page(request: Request) -> TemplateResponse:
-    """소수/합성수 분포 분석 페이지 — 소수/합성수 개수(0~6) 분포 (SPEC-LOTTO-058).
-
-    - 평균 소수/합성수 개수, 숫자 1 출현 회차 요약과 분포 표 2종을 제시한다.
-    - 데이터 부재 시에도 200 (빈 상태 안내 메시지).
-    """
-    stats = wd.get_prime_stats(wd.get_draws())
-
+    """소수 분포와 번호별 출현 빈도를 표시한다 (SPEC-LOTTO-058/161)."""
     return _render(request, "prime.html", {
         "active_tab": "prime",
-        "stats": stats,
+        "data": wd.get_prime_analysis(),
     })
 
 
@@ -2472,16 +2466,6 @@ async def fibonacci_page(request: Request) -> TemplateResponse:
     data = wd.get_fibonacci_analysis()
     return _render(request, "fibonacci.html", {
         "active_tab": "fibonacci",
-        "data": data,
-    })
-
-
-@router.get("/stats/prime")
-async def prime_page(request: Request) -> TemplateResponse:
-    """SPEC-LOTTO-161: 소수 분포 분석."""
-    data = wd.get_prime_analysis()
-    return _render(request, "prime.html", {
-        "active_tab": "prime",
         "data": data,
     })
 

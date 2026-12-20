@@ -153,6 +153,13 @@
         </div>
     </div>
 
+    {% else %}
+    <div class="bg-card rounded-lg border border-border dark:bg-gray-800 dark:border-gray-700 p-8 text-center shadow-sm">
+        <p class="text-muted">통계 데이터가 없습니다.</p>
+        <p class="text-sm text-muted mt-1">CLI에서 <code class="bg-surface px-1 rounded">python main.py analyze</code> 명령을 실행하세요.</p>
+    </div>
+    {% endif %}
+
     <!-- SPEC-LOTTO-034: 주간 리포트 탭 -->
     <div id="weeklyReport" class="bg-card rounded-lg border border-border dark:bg-gray-800 dark:border-gray-700 p-5 shadow-sm">
         <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
@@ -190,13 +197,6 @@
         <div class="text-sm font-medium text-ink mb-2">출현 상위 번호</div>
         <div id="weeklyTopCards" class="flex flex-wrap gap-2"></div>
     </div>
-
-    {% else %}
-    <div class="bg-card rounded-lg border border-border dark:bg-gray-800 dark:border-gray-700 p-8 text-center shadow-sm">
-        <p class="text-muted">통계 데이터가 없습니다.</p>
-        <p class="text-sm text-muted mt-1">CLI에서 <code class="bg-surface px-1 rounded">python main.py analyze</code> 명령을 실행하세요.</p>
-    </div>
-    {% endif %}
 </div>
 {% endblock %}
 
@@ -365,6 +365,8 @@
 })();
 </script>
 
+{% endif %}
+
 <!-- SPEC-LOTTO-026 REQ-TREND-002/004: 트렌드 히트맵 + 핫/콜드 렌더링 -->
 <script>
 (function() {
@@ -528,7 +530,7 @@
         select.addEventListener('change', function() { loadHeatmap(select.value); });
         loadHeatmap(select.value);
     }
-    loadHotCold();
+    if (document.getElementById('hotCards')) { loadHotCold(); }
 
     var weeklySelect = document.getElementById('weeklyWeeksSelect');
     if (weeklySelect) {
@@ -537,5 +539,4 @@
     }
 })();
 </script>
-{% endif %}
 {% endblock %}

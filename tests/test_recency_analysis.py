@@ -6,14 +6,16 @@ appearance_count·overdue·recent를 결정적으로 검증한다. (AC-REC-001 ~
 
 from __future__ import annotations
 
-import os
 from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from lotto.models import DrawResult
 from lotto.web.data import get_recency_analysis
+
+_TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "lotto" / "web" / "templates"
 
 
 def make_draw(
@@ -400,10 +402,7 @@ class TestRecencyPage:
 
     def test_recency_template_file_exists(self) -> None:
         """recency_analysis.html 템플릿 파일이 존재."""
-        template_path = (
-            "/home/sklee/moai/lotto/lotto/web/templates/recency_analysis.html"
-        )
-        assert os.path.exists(template_path)
+        assert (_TEMPLATES_DIR / "recency_analysis.html").is_file()
 
     def test_recency_page_server_rendered(self) -> None:
         """핵심 테이블이 서버 렌더링(JS 비의존) (REQ-REC-N06)."""
@@ -419,16 +418,12 @@ class TestRecencyPage:
 
     def test_recency_nav_tab_exists(self) -> None:
         """base.html 내비게이션에 주기 분석 탭 존재 (/stats/recency, tab=recency)."""
-        base_path = "/home/sklee/moai/lotto/lotto/web/templates/base.html"
-        with open(base_path, encoding="utf-8") as f:
-            content = f.read()
+        content = (_TEMPLATES_DIR / "base.html").read_text(encoding="utf-8")
         assert "/stats/recency" in content
         assert "주기 분석" in content
 
     def test_cycle_tab_still_exists(self) -> None:
         """기존 당첨 주기(/numbers/cycle, tab=cycle) 탭과 별개로 공존."""
-        base_path = "/home/sklee/moai/lotto/lotto/web/templates/base.html"
-        with open(base_path, encoding="utf-8") as f:
-            content = f.read()
+        content = (_TEMPLATES_DIR / "base.html").read_text(encoding="utf-8")
         assert "/numbers/cycle" in content
         assert "당첨 주기" in content

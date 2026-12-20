@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from fastapi.testclient import TestClient
+
+_TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "lotto" / "web" / "templates"
 
 # ---------------------------------------------------------------------------
 # 테스트용 DrawResult 모의 객체
@@ -630,10 +632,7 @@ class TestPageRoute:
 
     def test_template_file_exists(self) -> None:
         """zone_coverage.html 파일이 존재함 (AC-33)."""
-        template_path = (
-            "/home/sklee/moai/lotto/lotto/web/templates/zone_coverage.html"
-        )
-        assert os.path.exists(template_path)
+        assert (_TEMPLATES_DIR / "zone_coverage.html").is_file()
 
     def test_page_contains_korean_title(self) -> None:
         """응답 HTML에 '구간별 번호 선택 분포' 또는 'zone_coverage' 포함 (AC-34)."""
@@ -644,7 +643,5 @@ class TestPageRoute:
 
     def test_base_html_has_zone_coverage_link(self) -> None:
         """base.html에 '/stats/zone-coverage' 링크 포함 (AC-50)."""
-        base_path = "/home/sklee/moai/lotto/lotto/web/templates/base.html"
-        with open(base_path, encoding="utf-8") as f:
-            content = f.read()
+        content = (_TEMPLATES_DIR / "base.html").read_text(encoding="utf-8")
         assert "/stats/zone-coverage" in content
